@@ -55,7 +55,8 @@ module Trysac
         enqueued = job["enqueued_at"]
         return 0 unless enqueued
 
-        [((@wall.call - enqueued) * 1000).round, 0].max
+        # Sidekiq 8 stores enqueued_at in epoch milliseconds.
+        [((@wall.call * 1000) - enqueued).round, 0].max
       end
 
       def store_sample(job, started, wait_ms, failed)

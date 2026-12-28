@@ -157,13 +157,25 @@ RSpec.describe "Trysac::SidekiqJobInsights" do
       described_class.new(insights: insights, clock: -> { ticks.shift }, wall: -> { 1000.8 },
                           logger: Logger.new(log))
     end
-    let(:job) { { "class" => "Foo", "args" => ["secret-token"], "enqueued_at" => 1000.0 } }
+    let(:job) { { "class" => "Foo", "args" => ["secret-token"], "enqueued_at" => 1_000_000 } }
 
     it "records duration 120 and wait 800 and returns the block value" do
       expect(mw.call(nil, job, "q") { :ok }).to eq(:ok)
       key = store.keys.first
       expect(store.fetch(key)).to include("duration_ms" => 120, "wait_ms" => 800, "count" => 1)
       expect(store.keys.join + store.keys.map { |k| store.fetch(k).to_s }.join).not_to include("secret-token")
+    end
+
+    it "measures the wait of a job enqueued by Sidekiq itself" do
+      Sidekiq::Testing.fake! do
+        InsightsSpecSupport::SampleJob.perform_async
+        queued = InsightsSpecSupport::SampleJob.jobs.last
+        late = described_class.new(insights: insights, wall: -> { (queued["enqueued_at"] / 1000.0) + 5 })
+        late.call(nil, queued, "default") { :ok }
+      end
+      expect(store.fetch(store.keys.first)).to include("wait_ms" => 5000)
+    ensure
+      InsightsSpecSupport::SampleJob.clear
     end
 
     it "counts failures and re-raises" do
