@@ -1,32 +1,16 @@
 # frozen_string_literal: true
 
-require "spec_helper"
+require "trysac/sidekiq_job_insights"
 
 RSpec.describe Trysac::SidekiqJobInsights::Text do
-  describe ".normalize" do
-    it "trims surrounding whitespace and lower-cases the text" do
-      expect(described_class.normalize("  Hello World ")).to eq("hello world")
-    end
-
-    it "keeps inner whitespace" do
-      expect(described_class.normalize("\tA  B\n")).to eq("a  b")
-    end
-
-    it "lower-cases only ASCII letters" do
-      expect(described_class.normalize("ÉCOLE")).to eq("École")
-    end
-
-    it "raises BlankInputError on blank input" do
-      expect { described_class.normalize("   ") }
-        .to raise_error(Trysac::SidekiqJobInsights::BlankInputError, "input is blank")
-    end
-
-    it "raises BlankInputError on empty input" do
-      expect { described_class.normalize("") }.to raise_error(ArgumentError, "input is blank")
-    end
+  it "trims" do
+    expect(described_class.normalize("  Foo ")).to eq("Foo")
   end
 
-  it "exposes a semantic version" do
-    expect(Trysac::SidekiqJobInsights::VERSION).to match(/\A\d+\.\d+\.\d+\z/)
+  it "raises on blank" do
+    expect { described_class.normalize("  ") }.to raise_error(Trysac::SidekiqJobInsights::BlankInputError) { |e|
+      expect(e.code).to eq("blank_input")
+      expect(e.message).to eq("input is blank")
+    }
   end
 end

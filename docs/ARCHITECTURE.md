@@ -2,31 +2,28 @@
 
 ## Purpose
 
-The gem `u539-sidekiq-job-insights` is a small, dependency-free Ruby library: Sidekiq middleware that records duration, waiting time, failures and retries per job class and answers which ones need work
+The gem `u539-sidekiq-job-insights` is Sidekiq middleware that records duration, waiting time,
+failures and retries per job class and answers which ones need work.
 
 ## Shape
 
-```text
-caller code --> require "trysac/sidekiq_job_insights" (lib/trysac/sidekiq_job_insights.rb)
-                    |
-                    +-- module Trysac::SidekiqJobInsights (lib/trysac/sidekiq_job_insights/)
-                          +-- modules with pure module functions; no I/O, no global mutable state
-                          +-- @api private helpers (optional)
-```
-
-- **Public API**: every public module, class, constant and method under `lib/` that is not marked
-  `@api private`. Private helpers may change without a major version.
-- **Errors**: invalid input raises an `ArgumentError` subclass of the library (such as
-  `BlankInputError`) documented with `@raise`. The library never prints, exits, monkey-patches
-  core classes or changes global state.
-- **Side effects**: none. If a feature needs I/O, accept an IO object, a string or a small duck
-  type instead of opening files, and record the choice in an ADR.
+- `ServerMiddleware` times each job and passes a sample to `Insights`.
+- `Insights#record` writes counters per class and hour into a store, and `Insights#report` builds one
+  Hash per class from them.
+- `MemoryStore` is thread-safe and bounded to 10,000 class and hour pairs; the oldest pair is dropped.
+- `RedisStore` writes with `HINCRBY` and `EXPIRE`; keys expire 7 days after the last write.
+- Attempt numbers come from `retry_count`: absent is attempt 1, `0` is attempt 2, `1` is attempt 3.
+- Durations go into fixed histogram limits (5 to 60000 ms); percentiles return the upper limit of the
+  bucket that holds them.
+- `RedisStore` lists its keys with `SCAN` and was tested only with a double, not a Redis server.
+- Job arguments are never read or stored; a failing store only logs the warning `insights store failed`.
+- The library core does not require Sidekiq; the middleware is registered in the Sidekiq chain by the host application.
 
 ## Quality contract
 
-`scripts/check.rb` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
+`scripts/check.rb` is the single definition of the gates. See [TESTING.md](TESTING.md).
 
 ## Decisions
 
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+The design choices are the fixed histogram limits, the bounded in-memory store, the 7 day Redis key
+expiry and the rule that job arguments are never stored.

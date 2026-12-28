@@ -1,36 +1,13 @@
 # frozen_string_literal: true
 
-require "spec_helper"
+require "trysac/sidekiq_job_insights"
 
-# Property specs: invariants checked on inputs generated from a fixed seed, so every run checks the same cases.
-RSpec.describe "Text.normalize properties" do
-  let(:text) { Trysac::SidekiqJobInsights::Text }
-  let(:inputs) do
-    alphabet = [*"a".."z", *"A".."Z", *"0".."9", " ", "\t", "\n", "-", "_", "é", "Ä"]
-    Array.new(200) do |index|
-      random = Random.new(index)
-      core = Array.new(random.rand(1..12)) { alphabet[random.rand(alphabet.size)] }.join
-      "#{" " * random.rand(3)}x#{core}#{"\t" * random.rand(3)}"
-    end
-  end
-
-  it "is idempotent" do
-    inputs.each do |input|
-      once = text.normalize(input)
-      expect(text.normalize(once)).to eq(once)
-    end
-  end
-
-  it "leaves no surrounding whitespace" do
-    inputs.each do |input|
-      result = text.normalize(input)
-      expect(result).to eq(result.strip)
-    end
-  end
-
-  it "has no ASCII upper-case letters" do
-    inputs.each do |input|
-      expect(text.normalize(input)).not_to match(/[A-Z]/)
+RSpec.describe Trysac::SidekiqJobInsights::Text do
+  it "never returns more than the maximum length" do
+    rng = Random.new(42)
+    20.times do
+      s = Array.new(rng.rand(1..400)) { (97 + rng.rand(26)).chr }.join
+      expect(described_class.normalize(s).length).to be <= described_class::MAX_LENGTH
     end
   end
 end

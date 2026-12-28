@@ -1,12 +1,18 @@
 # frozen_string_literal: true
 
+# Namespace of the gems of this author.
 module Trysac
   module SidekiqJobInsights
-    # Raised when the input is empty or only whitespace, instead of returning an empty string.
+    # Base error of the library.
     class BlankInputError < ArgumentError
-      # Creates the error with the message "input is blank".
-      def initialize
-        super("input is blank")
+      # @return [String] stable machine-readable code
+      def code
+        "blank_input"
+      end
+
+      # @return [String] the message
+      def message
+        "input is blank"
       end
     end
   end
