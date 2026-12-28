@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added Sidekiq server middleware recording per class duration, wait, failures and retries with MemoryStore and RedisStore.
 - Initial project structure from the factory utility template.

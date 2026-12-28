@@ -1,16 +1,15 @@
 # sidekiq-job-insights
 
-> Sidekiq middleware that records duration, waiting time, failures and retries per job class and answers which ones need work Gem `u539-sidekiq-job-insights`, module `Trysac::SidekiqJobInsights`, MIT licensed, Ruby >= 4.0,
-> standard library only.
+> Sidekiq middleware that records duration, waiting time, failures and retries per job class and answers which ones need work. Gem `u539-sidekiq-job-insights`, module `Trysac::SidekiqJobInsights`, MIT licensed, Ruby >= 4.0, runtime dependency `sidekiq` 8 (>= 8, < 9).
 
 ## Docs
 
-- [README](README.md): problem, install, usage example
-- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
+- [README](README.md): problem, install, usage example, report fields
 - [Architecture](docs/ARCHITECTURE.md): shape of the library and its public API
 - [Testing](docs/TESTING.md): how to run and extend the specs
+- [Security](docs/SECURITY.md): threat model and limits
 
 ## Optional
 
 - [Stack](docs/STACK.md): tools used and discarded
-- [Changelog](CHANGELOG.md): release history
+- [Project record](docs/PROJECT.md): objective, scope, effort metrics

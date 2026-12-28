@@ -2,18 +2,21 @@
 
 module Trysac
   module SidekiqJobInsights
-    # Text helpers of this library.
+    # Helpers for job class names.
     module Text
-      # Trims surrounding whitespace and lower-cases the ASCII letters of the text.
+      # Maximum length of a stored class name.
+      MAX_LENGTH = 200
+
+      # Normalizes a class name: trims and truncates it.
       #
-      # @param input [String] the text to normalize
-      # @return [String] the trimmed, lower-cased text
-      # @raise [BlankInputError] when nothing is left after trimming, instead of returning an empty string
+      # @param input [String] the class name
+      # @return [String] the trimmed class name
+      # @raise [BlankInputError] when nothing is left after trimming
       def self.normalize(input)
-        trimmed = input.strip
+        trimmed = input.to_s.strip
         raise BlankInputError if trimmed.empty?
 
-        trimmed.downcase(:ascii)
+        trimmed.tr("|", "/")[0, MAX_LENGTH]
       end
     end
   end
